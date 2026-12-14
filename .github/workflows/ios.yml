@@ -28,7 +28,7 @@ jobs:
 
       - name: Xcode 프로젝트 만들기 (Capacitor)
         run: |
-          npx cap add ios --packagemanager SPM
+          npx cap add ios
           cp assets/icon.png ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
           npx cap sync ios
           # 화면 회전 · 상태바 · 표시 이름
@@ -40,7 +40,7 @@ jobs:
 
       - name: 빌드 (서명 없음)
         run: |
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release \
             -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             build | tail -40
