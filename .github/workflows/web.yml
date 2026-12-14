@@ -1,0 +1,70 @@
+# 웹 빌드 확인 + 배포
+# - 레포가 public이면 GitHub Pages로 배포 (Settings → Pages → Source: GitHub Actions)
+# - private으로 바꾼 뒤에는 Cloudflare Pages(무료)로 배포: 레포 Secrets에
+#   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID 를 넣으면 자동으로 동작해요.
+name: Web
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: web
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: monggle-web
+          path: dist
+      - uses: actions/upload-pages-artifact@v3
+        if: ${{ !github.event.repository.private }}
+        with:
+          path: dist
+
+  pages:
+    if: ${{ !github.event.repository.private }}
+    needs: build
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+  cloudflare:
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/download-artifact@v4
+        if: ${{ env.CF_TOKEN != '' }}
+        with:
+          name: monggle-web
+          path: dist
+      - name: Cloudflare Pages에 배포
+        if: ${{ env.CF_TOKEN != '' }}
+        run: npx --yes wrangler@3 pages deploy dist --project-name=monggle --branch=main
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ env.CF_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ env.CF_ACCOUNT }}

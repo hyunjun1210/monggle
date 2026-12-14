@@ -1,0 +1,10 @@
+{
+  "appId": "com.hyunjun1210.monggle",
+  "appName": "몽글",
+  "webDir": "dist",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#f8f5fd",
+    "scheme": "Monggle"
+  }
+}

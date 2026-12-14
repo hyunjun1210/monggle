@@ -1,0 +1,65 @@
+# iPhone 앱 (.ipa) 빌드
+# Actions 탭 → iOS → Run workflow. 결과물은 실행 화면 아래 Artifacts의 monggle-ios 에서 받아요.
+#
+# 서명 없이 빌드하므로(무료) 설치는 둘 중 하나로 해요:
+#   - Sideloadly / AltStore 에 .ipa를 넣고 무료 Apple ID로 설치 (7일마다 다시 서명)
+#   - 유료 Apple Developer 계정이 생기면 아래 '서명' 단계를 추가해 TestFlight로 배포
+name: iOS
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+
+      - name: Xcode 프로젝트 만들기 (Capacitor)
+        run: |
+          npx cap add ios --packagemanager SPM
+          cp assets/icon.png ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
+          npx cap sync ios
+          # 화면 회전 · 상태바 · 표시 이름
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName 몽글" ios/App/App/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Add :UIStatusBarStyle string UIStatusBarStyleDarkContent" ios/App/App/Info.plist || true
+          VERSION=$(node -p "require('./package.json').version")
+          sed -i '' "s/MARKETING_VERSION = [^;]*;/MARKETING_VERSION = $VERSION;/g" ios/App/App.xcodeproj/project.pbxproj
+          sed -i '' "s/CURRENT_PROJECT_VERSION = [^;]*;/CURRENT_PROJECT_VERSION = ${{ github.run_number }};/g" ios/App/App.xcodeproj/project.pbxproj
+
+      - name: 빌드 (서명 없음)
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tail -40
+          test -d build/Build/Products/Release-iphoneos/App.app
+
+      - name: .ipa 묶기
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qr Monggle-unsigned.ipa Payload
+          ls -lh Monggle-unsigned.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: monggle-ios
+          path: Monggle-unsigned.ipa
+
+      - name: 태그 빌드면 Release에도 첨부
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: Monggle-unsigned.ipa

@@ -1,0 +1,42 @@
+{
+  "name": "monggle",
+  "version": "0.1.0",
+  "description": "몽글 — 파스텔톤 개인 노트·계획·생각 지도",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "tauri": "tauri",
+    "cap:sync": "cap sync ios"
+  },
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@capacitor/cli": "^7.6.11",
+    "@tauri-apps/cli": "^2.13.1",
+    "vite": "^6.4.6"
+  },
+  "dependencies": {
+    "@capacitor/core": "^7.6.11",
+    "@capacitor/ios": "^7.6.11",
+    "@fontsource/gowun-batang": "^5.3.1",
+    "@fontsource/nanum-myeongjo": "^5.3.1",
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-global-shortcut": "^2.4.1",
+    "@tiptap/core": "^2.27.3",
+    "@tiptap/extension-character-count": "^2.27.3",
+    "@tiptap/extension-highlight": "^2.27.3",
+    "@tiptap/extension-image": "^2.27.3",
+    "@tiptap/extension-link": "^2.27.3",
+    "@tiptap/extension-placeholder": "^2.27.3",
+    "@tiptap/extension-task-item": "^2.27.3",
+    "@tiptap/extension-task-list": "^2.27.3",
+    "@tiptap/extension-typography": "^2.27.3",
+    "@tiptap/extension-underline": "^2.27.3",
+    "@tiptap/starter-kit": "^2.27.3",
+    "d3-force": "^3.0.1",
+    "lucide": "^0.468.0",
+    "pretendard": "^1.3.9"
+  },
+  "private": true,
+  "type": "module"
+}
