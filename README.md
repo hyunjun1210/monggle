@@ -37,7 +37,7 @@
 
 | 대상 | 방법 |
 | --- | --- |
-| 데스크톱 | Actions → **Desktop** → Run workflow → Releases에서 설치 파일 받기. 전역 단축키 `Ctrl/⌘+Shift+Space`로 어디서나 적기 |
+| 데스크톱 | Actions → **Desktop** → Run workflow → 실행 화면 아래 Artifacts(`monggle-desktop-Windows/macOS/Linux`)에서 설치 파일 받기. 전역 단축키 `Ctrl/⌘+Shift+Space`로 어디서나 적기 |
 | iPhone | Actions → **iOS** → Run workflow → Artifacts의 `monggle-ios`(.ipa) → Sideloadly/AltStore로 무료 Apple ID 설치(7일마다 재서명). 또는 Safari에서 웹 주소 → 공유 → 홈 화면에 추가 |
 | 웹 | `main`에 푸시하면 **Web** 워크플로가 빌드. 레포가 public이면 GitHub Pages, private이면 Cloudflare Pages(Secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`) |
 
